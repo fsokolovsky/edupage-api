@@ -19,6 +19,7 @@ from edupage_api.messages import Messages
 from edupage_api.module import EdupageModule
 from edupage_api.parent import Parent, SchoolAccount
 from edupage_api.absences import Absences, AbsencesOverview
+from edupage_api.canteen import Canteen, CanteenMonth
 from edupage_api.confirmations import (
     Confirmations,
     ConfirmationsOverview,
@@ -369,6 +370,30 @@ class Edupage(EdupageModule):
                 `unexcused_absences`, `pending_excuses`.
         """
         return Absences(self).get_absences(date_from)
+
+    def get_canteen_month(self, year: int, month: int) -> CanteenMonth:
+        """Get the school canteen's data for a month as its administrator sees
+        it: boarders, each boarder's meals per day with their cost and state
+        subsidy, sign-offs, payments on the canteen plan and the month's
+        totals by payer type.
+
+        Needs an account with canteen administration rights (an admin or a
+        teacher with the "Školská jedáleň" module). Read only: the request
+        this sends is the one the canteen pages use to display their data.
+
+        Args:
+            year (int): Calendar year.
+            month (int): Calendar month (1-12).
+
+        Returns:
+            CanteenMonth: `boarders`, `meal_days`, `changes`, `payments`,
+                `totals_by_payer_type`, `summary(boarder_id)`, `summaries()`.
+
+        Raises:
+            MissingDataException: If the account has no canteen module.
+            RequestError: If EduPage reports an error (e.g. no rights).
+        """
+        return Canteen(self).get_canteen_month(year, month)
 
     def get_confirmations(
         self, date_from: date, fetch_reactions: bool = True

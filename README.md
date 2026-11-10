@@ -7,7 +7,8 @@ This Python library allows easy access to EduPage. It's not a Selenium web scrap
 > the upstream pull requests #131 (a parent's children and school accounts), #135 (numeric `udalostid` in grades)
 > and #136 (registrations, consultations, standalone grades), plus `TimelineEvent.event_subtype` / `kind`
 > for planner events, `get_payments()` for the Payments module, `get_absences()` for absences and
-> excuse notes and `get_confirmations()` for message confirmations by the whole family (see below). Versions are tagged `0.13.3+fs1`, `0.13.3+fs2`, … and are not published on PyPI;
+> excuse notes, `get_confirmations()` for message confirmations by the whole family and
+> `get_canteen_month()` for the canteen module on an admin account (see below). Versions are tagged `0.13.3+fs1`, `0.13.3+fs2`, … and are not published on PyPI;
 > install from a tag, e.g. `pip install https://github.com/fsokolovsky/edupage-api/archive/refs/tags/0.13.3+fs1.tar.gz`.
 
 # Installing
@@ -161,6 +162,34 @@ print(len(reactions.confirmations), reactions.participant_count)
 known). On a voting message EduPage does not expose what other people chose,
 only that they reacted; a reaction that is just a like does not count as a
 vote.
+
+## School canteen for administrators (read only)
+
+On an admin account (or a teacher with canteen rights) `get_canteen_month()`
+reads the "Školská jedáleň" module: who boards, what each boarder had on each
+day, what it cost, the state subsidy, sign-offs and the payments on the canteen
+plan. It is the same request the canteen's pages and printed reports use, and
+the per-day data reconciles with EduPage's own monthly totals by payer type:
+
+```python
+month = edupage.get_canteen_month(2026, 10)
+
+for summary in month.summaries(active_only=True):        # BoarderMonth
+    b = summary.boarder
+    print(b.name, b.payer_type_id, summary.portions, summary.boarder_cost, summary.subsidy,
+          summary.paid, b.balance)                           # balance = EduPage's current credit
+
+print(month.portions, month.cost, month.boarder_cost, month.subsidy, month.paid)
+print(month.totals_by_payer_type)                           # EduPage's totals, for cross-checking
+print(month.school_days, month.holidays)
+for change in month.changes:                                # sign-offs: who, when, from which app
+    print(change.boarder_id, change.date, change.from_menu, change.to_menu, change.changed_by, change.source)
+```
+
+`MealDay.cost` is the full price, `boarder_cost` what the boarder pays after the
+subsidy; `Boarder.balance` is EduPage's running balance as of
+`balance_updated_at`, not a month-end figure. Payments carry their settlement
+date, so `payments_for(boarder_id)` and `paid` cover the month only.
 
 ## Registrations, surveys and consultations (read only)
 
