@@ -13,6 +13,7 @@ import os
 import sys
 
 from edupage_api import Edupage
+from edupage_api.exceptions import ChangeNotAllowedError
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -39,7 +40,10 @@ with Edupage() as edupage:
         sys.exit()
 
     payment_id = int(sys.argv[2])
-    plan = edupage.plan_delete_canteen_payment(school_year, payment_id)
+    try:
+        plan = edupage.plan_delete_canteen_payment(school_year, payment_id)
+    except ChangeNotAllowedError as error:
+        sys.exit(f"{error}\nNothing changed. Payment ids are the numbers after # when run with the year only.")
     print(plan.describe())
     if input(f"\nType {payment_id} to delete it, anything else to stop: ").strip() != str(payment_id):
         sys.exit("Nothing changed.")
