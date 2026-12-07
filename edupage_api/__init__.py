@@ -20,6 +20,11 @@ from edupage_api.module import EdupageModule
 from edupage_api.parent import Parent, SchoolAccount
 from edupage_api.absences import Absences, AbsencesOverview
 from edupage_api.canteen import Canteen, CanteenMonth
+from edupage_api.canteen_changes import (
+    CanteenChanges,
+    PaymentDeletionPlan,
+    PaymentDeletionResult,
+)
 from edupage_api.confirmations import (
     Confirmations,
     ConfirmationsOverview,
@@ -394,6 +399,21 @@ class Edupage(EdupageModule):
             RequestError: If EduPage reports an error (e.g. no rights).
         """
         return Canteen(self).get_canteen_month(year, month)
+
+    def find_duplicate_canteen_payments(self, school_year: int) -> list[PaymentDeletionPlan]:
+        """Cash payments of `school_year` entered after it ended that the same
+        boarder also paid at the start of the next one. Read only. Admin."""
+        return CanteenChanges(self).find_duplicate_payments(school_year)
+
+    def plan_delete_canteen_payment(self, school_year: int, payment_id: int) -> PaymentDeletionPlan:
+        """Describe what deleting a canteen payment would change. Read only.
+        Show `plan.describe()` to a person before applying it. Admin."""
+        return CanteenChanges(self).plan_delete_payment(school_year, payment_id)
+
+    def delete_canteen_payment(self, school_year: int, payment_id: int, confirm: str) -> PaymentDeletionResult:
+        """**Changes data on EduPage.** Delete a canteen payment; `confirm` is
+        the `token` of its plan. Admin. See `CanteenChanges.delete_payment`."""
+        return CanteenChanges(self).delete_payment(school_year, payment_id, confirm)
 
     def get_confirmations(
         self, date_from: date, fetch_reactions: bool = True

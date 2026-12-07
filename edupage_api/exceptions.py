@@ -122,3 +122,11 @@ class ConsultationUncertain(ConsultationError):
 
 class ConsultationSlotNotFound(ConsultationError):
     code = "slot_not_found"
+
+
+class ChangeNotAllowedError(Exception):
+    """A change the library refuses to make; nothing was sent to EduPage."""
+
+
+class ChangePlanOutdatedError(Exception):
+    """The confirmed plan no longer matches the data; nothing was sent."""

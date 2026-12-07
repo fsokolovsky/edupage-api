@@ -26,3 +26,6 @@ dump.html
 # lokálny prieskum EduPage (skripty a výstupy s reálnymi dátami účtu)
 probe/
 .venv/
+
+# records saved by examples/delete_canteen_payment.py (personal data)
+deleted_payment_*.json

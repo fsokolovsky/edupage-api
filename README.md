@@ -191,6 +191,27 @@ subsidy; `Boarder.balance` is EduPage's running balance as of
 `balance_updated_at`, not a month-end figure. Payments carry their settlement
 date, so `payments_for(boarder_id)` and `paid` cover the month only.
 
+## Deleting a canteen payment (changes data)
+
+Changes are made in two steps. The plan only reads and says what would happen;
+applying it needs the plan's `token`, reads the payment again, refuses if it is
+no longer the same, and reads once more to check the result.
+
+```python
+for plan in edupage.find_duplicate_canteen_payments(2025):  # read only
+    print(plan.describe())
+
+plan = edupage.plan_delete_canteen_payment(2025, payment_id)
+if input(plan.describe() + "
+Delete? [yes/no] ") == "yes":
+    edupage.delete_canteen_payment(2025, payment_id, plan.token)
+```
+
+Only cash payments that belong entirely to the canteen can be deleted, and
+there is no undo. The token does not prove that a person agreed: an application
+that lets an agent call this has to ask for approval itself. See
+[examples/delete_canteen_payment.py](examples/delete_canteen_payment.py).
+
 ## Registrations, surveys and consultations (read only)
 
 The following methods use the authenticated session in its current account/child
