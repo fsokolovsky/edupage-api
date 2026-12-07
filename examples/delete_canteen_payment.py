@@ -32,10 +32,11 @@ with Edupage() as edupage:
 
     if len(sys.argv) == 2:
         plans = edupage.find_duplicate_canteen_payments(school_year)
+        print(f"{'ID':>6}  {'name':30} {'amount':>8}  entered     (stays: the other payment of the same amount)")
         for plan in plans:
             twin = plan.matching_payments[0]
-            print(f"#{plan.payment.payment_id:<6} {plan.boarder.name:30} {plan.payment.amount:8.2f}  "
-                  f"entered {plan.payment.registered_at:%d.%m.%Y}, also #{twin.payment_id} of {twin.date:%d.%m.%Y}")
+            print(f"{plan.payment.payment_id:>6}  {plan.boarder.name:30} {plan.payment.amount:8.2f}  "
+                  f"{plan.payment.registered_at:%d.%m.%Y}  (stays: {twin.type} of {twin.date:%d.%m.%Y})")
         print(f"{len(plans)} candidates, {sum(p.payment.amount for p in plans):.2f} in total")
         sys.exit()
 
@@ -43,7 +44,7 @@ with Edupage() as edupage:
     try:
         plan = edupage.plan_delete_canteen_payment(school_year, payment_id)
     except ChangeNotAllowedError as error:
-        sys.exit(f"{error}\nNothing changed. Payment ids are the numbers after # when run with the year only.")
+        sys.exit(f"{error}\nNothing changed. Use an ID from the first column of the list (run with the year only).")
     print(plan.describe())
     if input(f"\nType {payment_id} to delete it, anything else to stop: ").strip() != str(payment_id):
         sys.exit("Nothing changed.")
