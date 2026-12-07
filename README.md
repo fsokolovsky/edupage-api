@@ -8,7 +8,8 @@ This Python library allows easy access to EduPage. It's not a Selenium web scrap
 > and #136 (registrations, consultations, standalone grades), plus `TimelineEvent.event_subtype` / `kind`
 > for planner events, `get_payments()` for the Payments module, `get_absences()` for absences and
 > excuse notes, `get_confirmations()` for message confirmations by the whole family and
-> `get_canteen_month()` for the canteen module on an admin account (see below). Versions are tagged `0.13.3+fs1`, `0.13.3+fs2`, … and are not published on PyPI;
+> `get_canteen_month()` for the canteen module on an admin account, and deleting a doubly recorded
+> cash payment there with a plan and a confirmation (see below). Versions are tagged `0.13.3+fs1`, `0.13.3+fs2`, … and are not published on PyPI;
 > install from a tag, e.g. `pip install https://github.com/fsokolovsky/edupage-api/archive/refs/tags/0.13.3+fs1.tar.gz`.
 
 # Installing
